@@ -1,0 +1,40 @@
+﻿@model Simulador.Dominio.Entidades.Accion
+
+@{
+    ViewData["Title"] = "Editar Acción";
+}
+
+<h2 class="mt-4 mb-3 text-center">Editar Acción</h2>
+
+<div class="container">
+    <form asp-action="Editar" method="post" class="border p-4 rounded shadow-sm bg-light">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label">Nombre</label>
+            <input asp-for="Nombre" class="form-control" />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Ticker" class="form-label">Ticker</label>
+            <input asp-for="Ticker" class="form-control" />
+            <span asp-validation-for="Ticker" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PrecioActual" class="form-label">Precio Actual</label>
+            <input asp-for="PrecioActual" class="form-control" />
+            <span asp-validation-for="PrecioActual" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

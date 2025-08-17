@@ -1,0 +1,31 @@
+﻿@model Simulador.Dominio.Entidades.Usuario
+
+<h1>Crear Usuario</h1>
+
+<form asp-action="Crear" method="post">
+    <div class="form-group">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Correo"></label>
+        <input asp-for="Correo" class="form-control" />
+        <span asp-validation-for="Correo" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Balance"></label>
+        <input asp-for="Balance" class="form-control" />
+        <span asp-validation-for="Balance" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Crear Usuario</button>
+</form>
+
+<a asp-action="Index" class="btn btn-secondary mt-2">Volver a la lista</a>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

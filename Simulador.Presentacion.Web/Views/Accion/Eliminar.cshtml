@@ -1,0 +1,17 @@
+﻿@model Simulador.Dominio.Entidades.Accion
+
+@{
+    ViewData["Title"] = "Eliminar Acción";
+}
+
+<h2 class="mt-4 mb-3 text-center">Eliminar Acción</h2>
+
+<div class="container">
+    <h4>¿Estás seguro de eliminar la acción <strong>@Model.Nombre</strong>?</h4>
+
+    <form asp-action="Eliminar" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Eliminar</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Cancelar</a>
+    </form>
+</div>

@@ -1,0 +1,69 @@
+﻿@using Simulador.Dominio.Entidades
+@model Simulador.Presentacion.Web.Models.InversionViewModel
+
+<h1>Realizar Inversión</h1>
+
+<form asp-action="Realizar" method="post">
+    <div class="form-group">
+        <label>Usuario</label>
+        <select asp-for="NuevaInversion.UsuarioId" class="form-control" asp-items="Model.Usuarios">
+            <option value="0">-- Seleccione un usuario --</option>
+        </select>
+        <span asp-validation-for="NuevaInversion.UsuarioId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Acción</label>
+        <select asp-for="NuevaInversion.AccionId" class="form-control" asp-items="Model.Acciones">
+            <option value="0">-- Seleccione una acción --</option>
+        </select>
+        <span asp-validation-for="NuevaInversion.AccionId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Cantidad</label>
+        <input asp-for="NuevaInversion.Cantidad" class="form-control" />
+        <span asp-validation-for="NuevaInversion.Cantidad" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Invertir</button>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Mensaje))
+{
+    <div class="alert alert-success mt-2">@Model.Mensaje</div>
+}
+
+<h2 class="mt-4">Lista de Inversiones</h2>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Cantidad</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var inv in Model.ListaInversiones)
+        {
+            <tr>
+                <td>@inv.Id</td>
+                <td>@inv.Usuario?.Nombre</td>
+                <td>@inv.Accion?.Nombre</td>
+                <td>@inv.Cantidad</td>
+                <td>@inv.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                    <a asp-action="Editar" asp-route-id="@inv.Id" class="btn btn-warning btn-sm">Editar</a>
+                    <a asp-action="Eliminar" asp-route-id="@inv.Id" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

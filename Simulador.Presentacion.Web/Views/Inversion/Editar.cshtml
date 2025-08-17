@@ -1,0 +1,35 @@
+﻿@model Simulador.Dominio.Entidades.Inversion
+
+@{
+    ViewData["Title"] = "Editar Inversión";
+}
+
+<h2>Editar Inversión</h2>
+
+<form asp-action="Editar" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="UsuarioId" class="form-label">Usuario ID</label>
+        <input asp-for="UsuarioId" class="form-control" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AccionId" class="form-label">Acción ID</label>
+        <input asp-for="AccionId" class="form-control" />
+        <span asp-validation-for="AccionId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cantidad" class="form-label">Cantidad</label>
+        <input asp-for="Cantidad" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+    <a asp-action="PorUsuario" asp-route-usuarioId="@Model.UsuarioId" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
