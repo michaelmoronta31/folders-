@@ -1,35 +1,24 @@
-﻿@model Simulador.Dominio.Entidades.Inversion
+﻿@model Simulador.Presentacion.Web.Models.InversionViewModel
 
-@{
-    ViewData["Title"] = "Editar Inversión";
-}
-
-<h2>Editar Inversión</h2>
+<h1>Editar Inversión</h1>
 
 <form asp-action="Editar" method="post">
-    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="NuevaInversion.Id" />
 
-    <div class="mb-3">
-        <label asp-for="UsuarioId" class="form-label">Usuario ID</label>
-        <input asp-for="UsuarioId" class="form-control" readonly />
+    <div class="form-group">
+        <label>Usuario</label>
+        <select asp-for="NuevaInversion.UsuarioId" class="form-control" asp-items="Model.Usuarios"></select>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="AccionId" class="form-label">Acción ID</label>
-        <input asp-for="AccionId" class="form-control" />
-        <span asp-validation-for="AccionId" class="text-danger"></span>
+    <div class="form-group">
+        <label>Acción</label>
+        <select asp-for="NuevaInversion.AccionId" class="form-control" asp-items="Model.Acciones"></select>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Cantidad" class="form-label">Cantidad</label>
-        <input asp-for="Cantidad" class="form-control" />
-        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    <div class="form-group">
+        <label>Cantidad</label>
+        <input asp-for="NuevaInversion.Cantidad" class="form-control" />
     </div>
 
-    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-    <a asp-action="PorUsuario" asp-route-usuarioId="@Model.UsuarioId" class="btn btn-secondary">Cancelar</a>
+    <button type="submit" class="btn btn-primary mt-2">Guardar Cambios</button>
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

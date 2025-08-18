@@ -4,12 +4,10 @@
     ViewData["Title"] = "Crear Acción";
 }
 
-<h2 class="mt-4 mb-3 text-center">Registrar Nueva Acción</h2>
+<h2 class="mt-4 mb-3 text-center">Crear Nueva Acción</h2>
 
 <div class="container">
     <form asp-action="Crear" method="post" class="border p-4 rounded shadow-sm bg-light">
-
-        <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
         <div class="mb-3">
             <label asp-for="Nombre" class="form-label">Nombre</label>
@@ -25,13 +23,14 @@
 
         <div class="mb-3">
             <label asp-for="PrecioActual" class="form-label">Precio Actual</label>
-            <input asp-for="PrecioActual" class="form-control" />
+            <input asp-for="PrecioActual" class="form-control" step="0.01"
+                   value="@Model?.PrecioActual.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))" />
             <span asp-validation-for="PrecioActual" class="text-danger"></span>
         </div>
 
         <div class="d-flex justify-content-end">
-            <button type="submit" class="btn btn-primary">Registrar</button>
-            <a asp-action="Index" class="btn btn-secondary ms-2">Volver</a>
+            <button type="submit" class="btn btn-success">Crear Acción</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Cancelar</a>
         </div>
     </form>
 </div>
@@ -39,3 +38,4 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+

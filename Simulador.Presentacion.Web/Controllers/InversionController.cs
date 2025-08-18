@@ -1,67 +1,74 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Simulador.Aplicacion.Servicios;
-using Simulador.Dominio.Interfaces;
-using Simulador.Presentacion.Web.Models;
+using Microsoft.EntityFrameworkCore;
+using Simulador.Dominio.Entidades;
+using Simulador.Infraestructura.Datos.Contexto;
 using System.Threading.Tasks;
+using System.Linq;
 
-namespace SimuladorWeb.Controllers
+public class InversionController : Controller
 {
-    public class InversionController : Controller
+    private readonly SimuladorDbContext _context;
+
+    public InversionController(SimuladorDbContext context)
     {
-        private readonly InversionServicio _inversionServicio;
-        private readonly IUsuarioRepositorio _usuarioRepositorio;
-        private readonly IAccionRepositorio _accionRepositorio;
+        _context = context;
+    }
 
-        public InversionController(
-            InversionServicio inversionServicio,
-            IUsuarioRepositorio usuarioRepositorio,
-            IAccionRepositorio accionRepositorio)
-        {
-            _inversionServicio = inversionServicio;
-            _usuarioRepositorio = usuarioRepositorio;
-            _accionRepositorio = accionRepositorio;
-        }
+    // GET: Formulario + lista inicial
+    [HttpGet]
+    public async Task<IActionResult> Realizar()
+    {
+        ViewBag.Usuarios = await _context.Usuarios.ToListAsync();
+        ViewBag.Acciones = await _context.Acciones.ToListAsync();
 
-        [HttpGet]
-        public async Task<IActionResult> Realizar()
+        // ⚡ Incluimos Usuario y Accion para que PrecioActual esté disponible
+        var inversiones = await _context.Inversiones
+            .Include(i => i.Usuario)
+            .Include(i => i.Accion)
+            .ToListAsync();
+
+        ViewBag.Inversiones = inversiones;
+        return View();
+    }
+
+    // POST: Guardar inversión vía AJAX
+    [HttpPost]
+    public async Task<IActionResult> GuardarInversion([FromBody] InversionDTO model)
+    {
+        if (model.UsuarioId < 1 || model.AccionId < 1 || model.Cantidad < 1)
+            return BadRequest("Por favor complete todos los campos correctamente.");
+
+        try
         {
-            var vm = new InversionViewModel
+            var inv = new Inversion
             {
-                NuevaInversion = new Simulador.Dominio.Entidades.Inversion(),
-                Usuarios = new SelectList(await _usuarioRepositorio.ObtenerTodosAsync(), "Id", "Nombre"),
-                Acciones = new SelectList(await _accionRepositorio.ObtenerTodasAsync(), "Id", "Nombre"),
-                ListaInversiones = await _inversionServicio.ObtenerTodasAsync()
+                UsuarioId = model.UsuarioId,
+                AccionId = model.AccionId,
+                Cantidad = model.Cantidad,
+                Fecha = System.DateTime.Now
             };
 
-            return View(vm);
+            _context.Inversiones.Add(inv);
+            await _context.SaveChangesAsync();
+
+            var inversiones = await _context.Inversiones
+                .Include(i => i.Usuario)
+                .Include(i => i.Accion)
+                .Select(i => new {
+                    usuario = i.Usuario.Nombre,
+                    accion = i.Accion.Nombre,
+                    cantidad = i.Cantidad,
+                    precio = i.Accion.PrecioActual,
+                    total = i.Cantidad * i.Accion.PrecioActual,
+                    fecha = i.Fecha.ToString("dd/MM/yyyy HH:mm")
+                })
+                .ToListAsync();
+
+            return Json(inversiones);
         }
-
-        [HttpPost]
-        public async Task<IActionResult> Realizar(InversionViewModel vm)
+        catch (System.Exception ex)
         {
-            try
-            {
-                if (!ModelState.IsValid)
-                    throw new System.Exception("Corrige los errores antes de continuar.");
-
-                await _inversionServicio.AgregarAsync(vm.NuevaInversion);
-                vm.Mensaje = "Inversión registrada exitosamente.";
-            }
-            catch (System.Exception ex)
-            {
-                vm.Mensaje = ex.Message;
-            }
-
-            // Recargar listas desplegables y lista de inversiones
-            vm.Usuarios = new SelectList(await _usuarioRepositorio.ObtenerTodosAsync(), "Id", "Nombre");
-            vm.Acciones = new SelectList(await _accionRepositorio.ObtenerTodasAsync(), "Id", "Nombre");
-            vm.ListaInversiones = await _inversionServicio.ObtenerTodasAsync();
-
-            // Dejar limpia la nueva inversión
-            vm.NuevaInversion = new Simulador.Dominio.Entidades.Inversion();
-
-            return View(vm);
+            return BadRequest(ex.Message);
         }
     }
 }

@@ -24,7 +24,8 @@
 
         <div class="mb-3">
             <label asp-for="PrecioActual" class="form-label">Precio Actual</label>
-            <input asp-for="PrecioActual" class="form-control" />
+            <input asp-for="PrecioActual" class="form-control" step="0.01"
+                   value="@Model.PrecioActual.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))" />
             <span asp-validation-for="PrecioActual" class="text-danger"></span>
         </div>
 

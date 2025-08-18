@@ -1,31 +1,119 @@
-﻿@model Simulador.Dominio.Entidades.Usuario
-
-<h1>Crear Usuario</h1>
-
-<form asp-action="Crear" method="post">
-    <div class="form-group">
-        <label asp-for="Nombre"></label>
-        <input asp-for="Nombre" class="form-control" />
-        <span asp-validation-for="Nombre" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Correo"></label>
-        <input asp-for="Correo" class="form-control" />
-        <span asp-validation-for="Correo" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Balance"></label>
-        <input asp-for="Balance" class="form-control" />
-        <span asp-validation-for="Balance" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary mt-2">Crear Usuario</button>
-</form>
-
-<a asp-action="Index" class="btn btn-secondary mt-2">Volver a la lista</a>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+﻿@model Simulador.Dominio.Entidades.Inversion
+@{
+    Layout = null;
 }
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+    <h2 class="mb-4">Realizar Inversión</h2>
+
+    <form id="formInversion" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Usuario</label>
+            <select name="UsuarioId" class="form-select" required>
+                <option value="">Seleccione Usuario</option>
+                @foreach (var u in ViewBag.Usuarios)
+                {
+                    <option value="@u.Id">@u.Nombre</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Acción</label>
+            <select name="AccionId" class="form-select" required>
+                <option value="">Seleccione Acción</option>
+                @foreach (var a in ViewBag.Acciones)
+                {
+                    <option value="@a.Id">@a.Nombre</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Cantidad</label>
+            <input name="Cantidad" type="number" class="form-control" placeholder="Cantidad" min="1" required />
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary mt-3">Guardar Inversión</button>
+        </div>
+    </form>
+
+    <h3 class="mt-5">Lista de Inversiones</h3>
+    <table class="table table-striped table-bordered mt-3" id="tablaInversiones">
+        <thead class="table-dark">
+            <tr>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+                <th>Total</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var inv in ViewBag.Inversiones)
+            {
+                <tr>
+                    <td>@inv.Usuario.Nombre</td>
+                    <td>@inv.Accion.Nombre</td>
+                    <td>@inv.Cantidad</td>
+                    <td>@inv.Accion.PrecioActual.ToString("C")</td>
+                    <td>@(inv.Cantidad * inv.Accion.PrecioActual).ToString("C")</td>
+                    <td>@inv.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#formInversion').submit(function(e) {
+            e.preventDefault();
+
+            var data = {
+                UsuarioId: parseInt($('[name="UsuarioId"]').val()),
+                AccionId: parseInt($('[name="AccionId"]').val()),
+                Cantidad: parseInt($('[name="Cantidad"]').val())
+            };
+
+            if(data.UsuarioId < 1 || data.AccionId < 1 || data.Cantidad < 1) {
+                alert("Por favor, complete todos los campos correctamente.");
+                return;
+            }
+
+            $.ajax({
+                url: '/Inversion/GuardarInversion',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    var tbody = $('#tablaInversiones tbody');
+                    tbody.empty();
+
+                    response.forEach(function(inv, index) {
+                        var rowClass = index === response.length - 1 ? 'table-success' : '';
+                        tbody.append('<tr class="' + rowClass + '">' +
+                            '<td>' + inv.usuario + '</td>' +
+                            '<td>' + inv.accion + '</td>' +
+                            '<td>' + inv.cantidad + '</td>' +
+                            '<td>' + inv.precio.toFixed(2) + '</td>' +
+                            '<td>' + inv.total.toFixed(2) + '</td>' +
+                            '<td>' + inv.fecha + '</td>' +
+                        '</tr>');
+                    });
+
+                    // Limpiar formulario
+                    $('#formInversion')[0].reset();
+                },
+                error: function(xhr) {
+                    alert('Error al guardar la inversión: ' + xhr.responseText);
+                }
+            });
+        });
+    });
+</script>

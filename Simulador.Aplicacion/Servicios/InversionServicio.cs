@@ -87,7 +87,7 @@ namespace Simulador.Aplicacion.Servicios
             await _inversionRepositorio.GuardarCambiosAsync();
         }
 
-        // 🔹 Eliminar inversión
+        
         public async Task EliminarAsync(int id)
         {
             var existente = await _inversionRepositorio.ObtenerPorIdAsync(id);

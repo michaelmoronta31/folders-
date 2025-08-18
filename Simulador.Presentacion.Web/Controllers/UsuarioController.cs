@@ -57,7 +57,6 @@ namespace SimuladorWeb.Controllers
         {
             if (await _usuarioRepositorio.ExisteCorreoAsync(usuario.Correo))
             {
-                // Aquí podrías validar que el correo no pertenezca a otro usuario diferente
                 ModelState.AddModelError("Correo", "Este correo ya está registrado.");
             }
 
@@ -85,7 +84,7 @@ namespace SimuladorWeb.Controllers
             var usuario = await _usuarioRepositorio.ObtenerPorIdAsync(id);
             if (usuario == null) return NotFound();
 
-            // Aquí debes implementar método para eliminar en el repositorio
+          
             await _usuarioRepositorio.EliminarAsync(usuario);
             await _usuarioRepositorio.GuardarCambiosAsync();
 

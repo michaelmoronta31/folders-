@@ -1,19 +1,10 @@
-﻿@foreach (var inv in Model.ListaInversiones)
-{
-    <tr>
-        <td>@inv.Usuario.Nombre</td>
-        <td>@inv.Accion.Nombre</td>
-        <td>@inv.Cantidad</td>
-        <td>@inv.Accion.PrecioActual</td>
-        <td>@(inv.Cantidad * inv.Accion.PrecioActual)</td>
-        <td>@inv.Fecha.ToString("dd/MM/yyyy")</td>
-        <td>
-            <a asp-action="Editar" asp-route-id="@inv.Id" class="btn btn-warning btn-sm">Editar</a>
-            <form asp-action="Eliminar" method="post" style="display:inline;">
-                <input type="hidden" name="id" value="@inv.Id" />
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-            </form>
-        </td>
-    </tr>
-}
+﻿@model Simulador.Dominio.Entidades.Inversion
+
+<h1>Eliminar Inversión</h1>
+<p>¿Seguro que desea eliminar la inversión de <strong>@Model.Usuario?.Nombre</strong> en la acción <strong>@Model.Accion?.Nombre</strong>?</p>
+
+<form asp-action="Eliminar" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
